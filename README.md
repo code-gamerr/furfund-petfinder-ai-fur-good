@@ -6,8 +6,8 @@ FurFund is an entry for the Kaggle hackathon [PetFinder.my - AI Fur Good](https:
 
 ## Links
 
-- Live demo: LIVE_DEMO_URL
-- Public Kaggle notebook: NOTEBOOK_URL
+- Live demo: https://furfund-qzfp.onrender.com
+- Public Kaggle notebook: https://www.kaggle.com/code/codegamerr/furfund-long-stay-triage-for-petfinder-ai-fur-good
 - Source code: this repository (MIT license)
 
 ## What it does

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: furfund
+    runtime: python
+    plan: free
+    buildCommand: pip install -r app/requirements.txt
+    startCommand: uvicorn main:app --app-dir app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/metrics
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"

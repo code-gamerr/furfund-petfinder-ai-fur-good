@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FurFund — AI Fundraising &amp; Long-Stay Triage for PetFinder.my</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+      --accent: #ea580c; --accent-dark: #c2410c; --teal: #0d9488; --border: #e2e8f0;
+      --danger: #dc2626; --warn: #d97706; --ok: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+    header { background: linear-gradient(120deg, #0f172a 0%, #1e293b 60%, #7c2d12 100%); color: #fff; padding: 24px 28px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; color: #cbd5e1; font-size: 14px; max-width: 720px; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); padding: 5px 11px; border-radius: 999px; font-size: 12px; color: #f8fafc; }
+    .tabs { display: flex; gap: 8px; margin: 20px 0 18px; flex-wrap: wrap; }
+    .tab-btn { border: 1px solid var(--border); background: var(--card); color: var(--ink); padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.15s; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+    .card h2 { margin: 0 0 6px; font-size: 18px; }
+    .card p.hint { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; }
+    textarea { min-height: 70px; resize: vertical; }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .btn:hover { background: var(--accent-dark); }
+    .btn.secondary { background: #0f172a; }
+    .btn.ghost { background: #f1f5f9; color: #0f172a; border: 1px solid var(--border); font-weight: 600; padding: 7px 11px; font-size: 12px; }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .score-box { display: flex; align-items: baseline; gap: 12px; margin: 12px 0; }
+    .big-num { font-size: 42px; font-weight: 800; letter-spacing: -0.03em; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; }
+    .badge.CRITICAL, .badge.BLOCKED { background: var(--danger); }
+    .badge.ELEVATED, .badge.CHALLENGE { background: var(--warn); }
+    .badge.STANDARD, .badge.APPROVED { background: var(--ok); }
+    .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0 14px; }
+    .bar-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+    .driver-item { display: flex; justify-content: space-between; padding: 7px 10px; background: #f8fafc; border-radius: 8px; margin-bottom: 6px; font-size: 13px; border: 1px solid #e2e8f0; }
+    .tip-item { padding: 8px 12px; background: #f0fdfa; border-left: 3px solid var(--teal); border-radius: 6px; margin-bottom: 8px; font-size: 13px; color: #134e4a; }
+    .diag-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .diag { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+    .diag .v { font-weight: 700; font-size: 15px; }
+    .diag .k { font-size: 11px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; }
+    canvas#shareCard { width: 100%; max-width: 420px; border-radius: 12px; border: 1px solid var(--border); margin-top: 10px; }
+    pre.code { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 12px; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 26px 0 36px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="hero-top">
+        <div>
+          <h1>🐾 FurFund — AI Fundraising &amp; Long-Stay Triage Engine</h1>
+          <p class="subtitle">Built for PetFinder.my shelters &amp; rescuers. Three lightweight ONNX models (844 KB total, &lt;1 ms CPU inference) route $2–$5 micro-sponsorships to high-risk shelter pets, coach better pet photos, and block bot/click-fraud.</p>
+        </div>
+        <div class="pill-row">
+          <span class="pill">Model A AUC: 0.825</span>
+          <span class="pill">Top-20% Triage: 2.34× Lift</span>
+          <span class="pill">ONNX Total: 844 KB</span>
+          <span class="pill">Sandbox Mode (No Real Charges)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('triage', this)">1. Long-Stay Triage (Model A)</button>
+      <button class="tab-btn" onclick="showTab('photo', this)">2. Photo Coach &amp; Share Card (Model B)</button>
+      <button class="tab-btn" onclick="showTab('checkout', this)">3. Sandbox Checkout &amp; Fraud Filter (Model C)</button>
+      <button class="tab-btn" onclick="showTab('embed', this)">4. Embeddable Widget</button>
+    </div>
+
+    <!-- TAB 1: TRIAGE -->
+    <section id="tab-triage" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h2>Pet Profile Input (Fresh Inference)</h2>
+          <p class="hint">Enter any shelter pet profile or load a realistic preset to run live Platt-calibrated ONNX inference.</p>
+          <div class="preset-row">
+            <button class="btn ghost" onclick="loadPreset('senior')">Preset: Senior Stray (High Risk)</button>
+            <button class="btn ghost" onclick="loadPreset('kitten')">Preset: Young Kitten (Low Risk)</button>
+            <button class="btn ghost" onclick="loadPreset('medical')">Preset: Injured Adult Dog</button>
+          </div>
+          <div class="form-grid">
+            <div><label>Pet Name</label><input id="t_name" value="Uncle Boy" /></div>
+            <div><label>Species</label><select id="t_type"><option value="1">Dog</option><option value="2">Cat</option></select></div>
+            <div><label>Age (months)</label><input id="t_age" type="number" value="60" /></div>
+            <div><label>Photo Count</label><input id="t_photos" type="number" value="0" /></div>
+            <div><label>Breed1 ID (307 = Mixed)</label><input id="t_breed1" type="number" value="307" /></div>
+            <div><label>Maturity Size</label><select id="t_size"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option></select></div>
+            <div><label>Vaccinated</label><select id="t_vacc"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not Sure</option></select></div>
+            <div><label>Sterilized</label><select id="t_ster"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not Sure</option></select></div>
+            <div><label>Health</label><select id="t_health"><option value="1">Healthy</option><option value="2" selected>Minor Injury</option><option value="3">Serious Injury</option></select></div>
+            <div><label>Adoption Fee (RM)</label><input id="t_fee" type="number" value="0" /></div>
+          </div>
+          <div style="margin-top:10px;">
+            <label>Listing Description (TF-IDF + SVD)</label>
+            <textarea id="t_desc">Urgent rescue! Senior mixed-breed stray found near Selangor market with minor leg injury. Gentle soul who needs vaccines, food, and a sponsor while waiting for adoption.</textarea>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:10px;">
+            <button class="btn" onclick="runTriage()">Predict Long-Stay Risk (ONNX)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Calibrated Triage &amp; Sponsorship Routing</h2>
+          <p class="hint">Platt-calibrated probability of staying &gt;100 days without adoption (dataset baseline: 28.0%).</p>
+          <div id="triage_out">
+            <div class="score-box">
+              <span class="big-num" id="t_pct">--%</span>
+              <span class="badge CRITICAL" id="t_tier">READY</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="t_bar" style="width:0%"></div></div>
+            <div id="t_pkg" style="font-weight:700;margin-bottom:12px;color:#0f172a;">Click "Predict Long-Stay Risk" to score.</div>
+            <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">TOP RISK DRIVERS (COUNTERFACTUAL ATTRIBUTION)</div>
+            <div id="t_drivers"></div>
+            <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+              <span id="t_lat" style="font-size:12px;color:var(--muted);">Latency: -- ms</span>
+              <button class="btn secondary" onclick="sendToCheckout()">Sponsor This Pet (Sandbox) →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PHOTO COACH -->
+    <section id="tab-photo" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>Upload Pet Photo (CPU-Only OpenCV + ONNX)</h2>
+          <p class="hint">Upload any JPG/PNG photo or test a real PetFinder shelter sample image. Extracts 24 image features in &lt;15 ms on CPU.</p>
+          <div class="preset-row" id="sample_btns"></div>
+          <div style="margin-bottom:12px;">
+            <label>Choose Image File</label>
+            <input type="file" id="p_file" accept="image/*" />
+          </div>
+          <div class="form-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <label><input type="checkbox" id="f_focus" checked /> Focus</label>
+            <label><input type="checkbox" id="f_eyes" checked /> Eyes</label>
+            <label><input type="checkbox" id="f_face" checked /> Face</label>
+            <label><input type="checkbox" id="f_near" checked /> Near</label>
+            <label><input type="checkbox" id="f_blur" /> Blur</label>
+            <label><input type="checkbox" id="f_occ" /> Occlusion</label>
+            <label><input type="checkbox" id="f_col" /> Collage</label>
+            <label><input type="checkbox" id="f_info" /> Text/Info</label>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn" onclick="runPhotoCoach()">Score Photo &amp; Generate Share Card</button>
+          </div>
+          <div style="margin-top:14px;">
+            <img id="p_preview" style="max-width:100%;max-height:240px;border-radius:10px;display:none;border:1px solid var(--border);" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Photo Appeal Coach &amp; Shareable Profile Card</h2>
+          <p class="hint">Actionable shelter photography feedback + pay-what-you-want ($2–$5) shareable Pet Card.</p>
+          <div class="score-box">
+            <span class="big-num" id="p_score">--</span>
+            <span style="color:var(--muted);font-size:14px;">/ 100 Pawpularity (Dataset Mean: 38.0)</span>
+          </div>
+          <div class="diag-grid" id="p_diags"></div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 6px;">ACTIONABLE PHOTO COACHING TIPS</div>
+          <div id="p_tips"><div class="tip-item">Upload or select a sample photo to see live coaching feedback.</div></div>
+          <div style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">SHAREABLE SPONSORSHIP CARD PREVIEW</span>
+              <button class="btn ghost" onclick="downloadCard()">Download PNG Card</button>
+            </div>
+            <canvas id="shareCard" width="540" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SANDBOX CHECKOUT & FRAUD FILTER -->
+    <section id="tab-checkout" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>Sandbox Micro-Sponsorship Checkout + Anti-Fraud</h2>
+          <p class="hint">Simulated Malaysia-ready checkout (no real money charged). Every transaction is screened in &lt;0.1 ms by Model C (ONNX) before corporate 1:1 sponsor matching is released.</p>
+          <div class="preset-row">
+            <button class="btn ghost" onclick="setFraudPreset('legit')">Simulate: Legitimate Donor</button>
+            <button class="btn ghost" onclick="setFraudPreset('bot')">Simulate: Click-Farm Bot</button>
+            <button class="btn ghost" onclick="setFraudPreset('cardtest')">Simulate: Card-Testing Probe</button>
+          </div>
+          <div class="form-grid">
+            <div><label>Sponsored Pet</label><input id="c_pet" value="Uncle Boy" /></div>
+            <div><label>Amount (USD)</label><select id="c_amt"><option value="2">$2 — Starter Care</option><option value="3">$3 — Visibility Boost</option><option value="5" selected>$5 — Urgent Senior Care</option><option value="10">$10 — Full Vaccine Pack</option><option value="0.75">$0.75 — Micro Probe</option></select></div>
+            <div><label>Payment Rail (Sandbox)</label><select id="c_rail"><option>Touch 'n Go eWallet (Sandbox)</option><option>FPX Online Banking (Sandbox)</option><option>Stripe Card (Sandbox)</option></select></div>
+            <div><label>1:1 Corporate Match</label><select id="c_match"><option value="1" selected>Enabled (1:1 Match)</option><option value="0">Disabled</option></select></div>
+            <div><label>IP Velocity (req/min)</label><input id="c_rpm" type="number" step="0.1" value="1.2" /></div>
+            <div><label>Device Accounts (24h)</label><input id="c_dev" type="number" value="1" /></div>
+            <div><label>Page Dwell Time (sec)</label><input id="c_dwell" type="number" step="0.5" value="42" /></div>
+            <div><label>Inter-Click Std (sec)</label><input id="c_std" type="number" step="0.1" value="3.8" /></div>
+            <div><label>Headless UA Score (0–1)</label><input id="c_ua" type="number" step="0.05" value="0.06" /></div>
+            <div><label>Failed Attempts (1h)</label><input id="c_fail" type="number" value="0" /></div>
+            <div><label>Geo/Currency Mismatch</label><select id="c_geo"><option value="0" selected>No (0)</option><option value="1">Yes (1)</option></select></div>
+            <div><label>Referrer Trust (0–1)</label><input id="c_ref" type="number" step="0.05" value="0.85" /></div>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn" onclick="runDonate()">Run Anti-Fraud &amp; Complete Sandbox Donation</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Fraud Screening Result &amp; Shelter Ledger</h2>
+          <div id="c_result" style="padding:12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);margin-bottom:14px;">
+            Submit a sandbox sponsorship to see live ONNX fraud screening.
+          </div>
+          <div style="display:flex;gap:12px;margin-bottom:12px;">
+            <div class="diag" style="flex:1;"><div class="v" id="l_net">$0.00</div><div class="k">Net Routed to Shelters</div></div>
+            <div class="diag" style="flex:1;"><div class="v" id="l_ok">0</div><div class="k">Approved Donors</div></div>
+            <div class="diag" style="flex:1;"><div class="v" id="l_blk">0</div><div class="k">Blocked / Challenged</div></div>
+          </div>
+          <table>
+            <thead><tr><th>TX</th><th>Pet</th><th>Amount</th><th>Fraud</th><th>Status</th><th>Net</th></tr></thead>
+            <tbody id="ledger_body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EMBEDDABLE WIDGET -->
+    <section id="tab-embed" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>Drop-In PetFinder.my Listing Widget</h2>
+          <p class="hint">PetFinder.my or any partner shelter website can embed FurFund's triage &amp; micro-sponsorship card with a single HTML script tag — zero heavy JS frameworks.</p>
+          <pre class="code">&lt;script src="https://furfund.example/static/widget.js"
+  data-pet-name="Uncle Boy"
+  data-risk-pct="71.4"
+  data-tier="CRITICAL"
+  data-amount="5"&gt;&lt;/script&gt;</pre>
+          <p class="hint" style="margin-top:12px;"><strong>Unit Economics:</strong> Hosting 844 KB of ONNX models on a $0–$7/mo CPU tier handles &gt;10,000 requests/minute, leaving &gt;95% of every $2–$5 sponsorship for shelters.</p>
+        </div>
+        <div class="card">
+          <h2>Live Rendered Widget Preview</h2>
+          <p class="hint">Rendered directly by <code>/static/widget.js</code>:</p>
+          <script src="/static/widget.js" data-pet-name="Uncle Boy" data-risk-pct="71.4" data-tier="CRITICAL" data-amount="5"></script>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>FurFund Phase 1 Prototype • PetFinder.my — AI Fur Good • 100% Local CPU ONNX Inference • Sandbox Payments Only</footer>
+
+  <script>
+    let lastTriage = { pet_name: "Uncle Boy", long_stay_pct: 71.4, urgency_tier: "CRITICAL", recommended_sponsorship_usd: 5 };
+    let lastPhotoScore = 41.2;
+    let currentImageEl = null;
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (name === 'checkout') loadLedger();
+    }
+
+    function loadPreset(kind) {
+      if (kind === 'senior') {
+        document.getElementById('t_name').value = 'Uncle Boy';
+        document.getElementById('t_type').value = '1';
+        document.getElementById('t_age').value = '72';
+        document.getElementById('t_photos').value = '0';
+        document.getElementById('t_breed1').value = '307';
+        document.getElementById('t_size').value = '3';
+        document.getElementById('t_vacc').value = '2';
+        document.getElementById('t_ster').value = '2';
+        document.getElementById('t_health').value = '2';
+        document.getElementById('t_fee').value = '0';
+        document.getElementById('t_desc').value = 'Urgent rescue! Senior mixed-breed stray found near Selangor market with minor leg injury. Gentle soul who needs vaccines and a sponsor.';
+      } else if (kind === 'kitten') {
+        document.getElementById('t_name').value = 'Mochi';
+        document.getElementById('t_type').value = '2';
+        document.getElementById('t_age').value = '2';
+        document.getElementById('t_photos').value = '5';
+        document.getElementById('t_breed1').value = '266';
+        document.getElementById('t_size').value = '1';
+        document.getElementById('t_vacc').value = '1';
+        document.getElementById('t_ster').value = '1';
+        document.getElementById('t_health').value = '1';
+        document.getElementById('t_fee').value = '0';
+        document.getElementById('t_desc').value = 'Playful 2-month-old tabby kitten, litter-trained, healthy, vaccinated, loves cuddles and ready for a loving home today!';
+      } else {
+        document.getElementById('t_name').value = 'Rocky';
+        document.getElementById('t_type').value = '1';
+        document.getElementById('t_age').value = '36';
+        document.getElementById('t_photos').value = '1';
+        document.getElementById('t_breed1').value = '307';
+        document.getElementById('t_size').value = '2';
+        document.getElementById('t_vacc').value = '2';
+        document.getElementById('t_ster').value = '2';
+        document.getElementById('t_health').value = '3';
+        document.getElementById('t_fee').value = '50';
+        document.getElementById('t_desc').value = 'Abandoned adult dog recovering from injury at small shelter. Needs immediate medical care sponsorship.';
+      }
+      runTriage();
+    }
+
+    async function runTriage() {
+      const payload = {
+        name: document.getElementById('t_name').value,
+        pet_type: Number(document.getElementById('t_type').value),
+        age_months: Number(document.getElementById('t_age').value),
+        photo_amt: Number(document.getElementById('t_photos').value),
+        breed1: Number(document.getElementById('t_breed1').value),
+        maturity_size: Number(document.getElementById('t_size').value),
+        vaccinated: Number(document.getElementById('t_vacc').value),
+        dewormed: Number(document.getElementById('t_vacc').value),
+        sterilized: Number(document.getElementById('t_ster').value),
+        health: Number(document.getElementById('t_health').value),
+        fee: Number(document.getElementById('t_fee').value),
+        description: document.getElementById('t_desc').value
+      };
+      const res = await fetch('/api/triage', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+      const data = await res.json();
+      lastTriage = data;
+      document.getElementById('t_pct').textContent = data.long_stay_pct + '%';
+      const tierEl = document.getElementById('t_tier');
+      tierEl.textContent = data.urgency_tier + ' RISK';
+      tierEl.className = 'badge ' + data.urgency_tier;
+      document.getElementById('t_bar').style.width = Math.min(100, data.long_stay_pct) + '%';
+      document.getElementById('t_pkg').textContent = 'Recommended: ' + data.recommended_package;
+      document.getElementById('t_lat').textContent = 'ONNX Inference: ' + data.inference_ms + ' ms';
+      document.getElementById('t_drivers').innerHTML = data.top_drivers.map(d =>
+        '<div class="driver-item"><span>' + d.factor + '</span><strong style="color:' + (d.risk_delta_pct >= 0 ? '#dc2626' : '#16a34a') + '">' + (d.risk_delta_pct >= 0 ? '+' : '') + d.risk_delta_pct + '%</strong></div>'
+      ).join('') || '<div class="driver-item"><span>Balanced baseline profile</span><strong>~0%</strong></div>';
+      drawShareCard();
+    }
+
+    function sendToCheckout() {
+      document.getElementById('c_pet').value = lastTriage.pet_name || 'Uncle Boy';
+      document.getElementById('c_amt').value = String(lastTriage.recommended_sponsorship_usd || 5);
+      showTab('checkout', document.querySelectorAll('.tab-btn')[2]);
+    }
+
+    async function loadSamples() {
+      const res = await fetch('/api/sample-photos');
+      const data = await res.json();
+      const row = document.getElementById('sample_btns');
+      data.samples.forEach((url, idx) => {
+        const b = document.createElement('button');
+        b.className = 'btn ghost';
+        b.textContent = 'Sample Shelter Photo #' + (idx + 1);
+        b.onclick = () => scoreSampleUrl(url);
+        row.appendChild(b);
+      });
+      if (data.samples.length > 0) scoreSampleUrl(data.samples[0]);
+    }
+
+    async function scoreSampleUrl(url) {
+      const r = await fetch(url);
+      const blob = await r.blob();
+      const file = new File([blob], 'sample.jpg', { type: 'image/jpeg' });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      document.getElementById('p_file').files = dt.files;
+      await runPhotoCoach();
+    }
+
+    async function runPhotoCoach() {
+      const fileInput = document.getElementById('p_file');
+      if (!fileInput.files || !fileInput.files[0]) return alert('Please select a photo first.');
+      const file = fileInput.files[0];
+      const imgUrl = URL.createObjectURL(file);
+      const prev = document.getElementById('p_preview');
+      prev.src = imgUrl;
+      prev.style.display = 'block';
+      currentImageEl = new Image();
+      currentImageEl.src = imgUrl;
+
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('subject_focus', document.getElementById('f_focus').checked ? 1 : 0);
+      fd.append('eyes', document.getElementById('f_eyes').checked ? 1 : 0);
+      fd.append('face', document.getElementById('f_face').checked ? 1 : 0);
+      fd.append('near', document.getElementById('f_near').checked ? 1 : 0);
+      fd.append('blur', document.getElementById('f_blur').checked ? 1 : 0);
+      fd.append('occlusion', document.getElementById('f_occ').checked ? 1 : 0);
+      fd.append('collage', document.getElementById('f_col').checked ? 1 : 0);
+      fd.append('info', document.getElementById('f_info').checked ? 1 : 0);
+
+      const res = await fetch('/api/photo-coach', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.error) return alert(data.error);
+      lastPhotoScore = data.pawpularity_score;
+      document.getElementById('p_score').textContent = data.pawpularity_score;
+      const d = data.diagnostics;
+      document.getElementById('p_diags').innerHTML =
+        '<div class="diag"><div class="v">' + d.sharpness_log + '</div><div class="k">Sharpness (log)</div></div>' +
+        '<div class="diag"><div class="v">' + Math.round(d.brightness * 100) + '%</div><div class="k">Brightness</div></div>' +
+        '<div class="diag"><div class="v">' + d.center_sharp_ratio + '×</div><div class="k">Center Focus Ratio</div></div>' +
+        '<div class="diag"><div class="v">' + d.colorfulness + '</div><div class="k">Colorfulness</div></div>' +
+        '<div class="diag"><div class="v">' + d.exposure_clip_pct + '%</div><div class="k">Clipped Pixels</div></div>' +
+        '<div class="diag"><div class="v">' + data.inference_ms + ' ms</div><div class="k">CPU Latency</div></div>';
+      document.getElementById('p_tips').innerHTML = data.coaching_tips.map(t => '<div class="tip-item">' + t + '</div>').join('');
+      currentImageEl.onload = drawShareCard;
+      drawShareCard();
+    }
+
+    function drawShareCard() {
+      const c = document.getElementById('shareCard');
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#7c2d12');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(18, 18, 210, 264);
+      if (currentImageEl && currentImageEl.complete && currentImageEl.naturalWidth > 0) {
+        ctx.drawImage(currentImageEl, 22, 22, 202, 256);
+      } else {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(22, 22, 202, 256);
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 14px system-ui';
+        ctx.fillText('Pet Photo Preview', 55, 150);
+      }
+
+      ctx.fillStyle = '#fb923c';
+      ctx.font = 'bold 13px system-ui';
+      ctx.fillText('FURFUND • PETFINDER.MY', 250, 48);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px system-ui';
+      ctx.fillText(lastTriage.pet_name || 'Shelter Pet', 250, 86);
+
+      ctx.fillStyle = '#fed7aa';
+      ctx.font = '14px system-ui';
+      ctx.fillText('Long-Stay Risk: ' + lastTriage.long_stay_pct + '% (' + lastTriage.urgency_tier + ')', 250, 120);
+      ctx.fillText('Photo Appeal Score: ' + lastPhotoScore + ' / 100', 250, 146);
+
+      ctx.fillStyle = '#ea580c';
+      ctx.fillRect(250, 180, 256, 48);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 15px system-ui';
+      ctx.fillText('Sponsor $' + (lastTriage.recommended_sponsorship_usd || 5) + ' (1:1 Matched)', 276, 210);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '12px system-ui';
+      ctx.fillText('100% digital shelter care • ONNX anti-fraud verified', 250, 266);
+    }
+
+    function downloadCard() {
+      const a = document.createElement('a');
+      a.download = 'furfund-share-card.png';
+      a.href = document.getElementById('shareCard').toDataURL('image/png');
+      a.click();
+    }
+
+    function setFraudPreset(kind) {
+      if (kind === 'legit') {
+        document.getElementById('c_amt').value = '5';
+        document.getElementById('c_rpm').value = '1.2';
+        document.getElementById('c_dev').value = '1';
+        document.getElementById('c_dwell').value = '42';
+        document.getElementById('c_std').value = '3.8';
+        document.getElementById('c_ua').value = '0.06';
+        document.getElementById('c_fail').value = '0';
+        document.getElementById('c_geo').value = '0';
+        document.getElementById('c_ref').value = '0.85';
+      } else if (kind === 'bot') {
+        document.getElementById('c_amt').value = '2';
+        document.getElementById('c_rpm').value = '18.5';
+        document.getElementById('c_dev').value = '9';
+        document.getElementById('c_dwell').value = '1.1';
+        document.getElementById('c_std').value = '0.08';
+        document.getElementById('c_ua').value = '0.92';
+        document.getElementById('c_fail').value = '1';
+        document.getElementById('c_geo').value = '1';
+        document.getElementById('c_ref').value = '0.15';
+      } else {
+        document.getElementById('c_amt').value = '0.75';
+        document.getElementById('c_rpm').value = '8.0';
+        document.getElementById('c_dev').value = '4';
+        document.getElementById('c_dwell').value = '2.5';
+        document.getElementById('c_std').value = '0.4';
+        document.getElementById('c_ua').value = '0.55';
+        document.getElementById('c_fail').value = '5';
+        document.getElementById('c_geo').value = '1';
+        document.getElementById('c_ref').value = '0.25';
+      }
+      runDonate();
+    }
+
+    async function runDonate() {
+      const payload = {
+        pet_name: document.getElementById('c_pet').value,
+        amount_usd: Number(document.getElementById('c_amt').value),
+        payment_rail: document.getElementById('c_rail').value,
+        sponsor_match: document.getElementById('c_match').value === '1',
+        reqs_per_min_ip: Number(document.getElementById('c_rpm').value),
+        device_accounts_24h: Number(document.getElementById('c_dev').value),
+        dwell_time_sec: Number(document.getElementById('c_dwell').value),
+        inter_click_std_sec: Number(document.getElementById('c_std').value),
+        headless_ua_score: Number(document.getElementById('c_ua').value),
+        failed_attempts_1h: Number(document.getElementById('c_fail').value),
+        geo_currency_mismatch: Number(document.getElementById('c_geo').value),
+        referrer_trust_score: Number(document.getElementById('c_ref').value)
+      };
+      const res = await fetch('/api/sandbox-donate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+      const tx = await res.json();
+      document.getElementById('c_result').innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+        '<strong>' + tx.tx_id + ' • Fraud Score: ' + (tx.fraud_score * 100).toFixed(1) + '%</strong>' +
+        '<span class="badge ' + tx.fraud_decision + '">' + tx.fraud_decision + '</span></div>' +
+        '<div style="font-size:13px;color:#334155;">' + tx.reason + '</div>' +
+        '<div style="font-size:12px;color:#64748b;margin-top:6px;">Net to Shelter: <strong>$' + tx.shelter_net_usd.toFixed(2) + '</strong> (Match: $' + tx.sponsor_match_usd.toFixed(2) + ') • ONNX Latency: ' + tx.inference_ms + ' ms</div>';
+      loadLedger();
+    }
+
+    async function loadLedger() {
+      const res = await fetch('/api/ledger');
+      const d = await res.json();
+      document.getElementById('l_net').textContent = '$' + d.total_shelter_net_usd.toFixed(2);
+      document.getElementById('l_ok').textContent = d.approved_count;
+      document.getElementById('l_blk').textContent = d.blocked_count;
+      document.getElementById('ledger_body').innerHTML = d.transactions.map(t =>
+        '<tr><td>' + t.tx_id + '</td><td>' + t.pet_name + '</td><td>$' + t.amount_usd.toFixed(2) + '</td><td>' + (t.fraud_score*100).toFixed(1) + '%</td><td><span class="badge ' + t.fraud_decision + '">' + t.fraud_decision + '</span></td><td>$' + t.shelter_net_usd.toFixed(2) + '</td></tr>'
+      ).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab');
+      if (tab) {
+        const idxMap = { triage: 0, photo: 1, checkout: 2, embed: 3 };
+        const btns = document.querySelectorAll('.tab-btn');
+        if (tab in idxMap) showTab(tab, btns[idxMap[tab]]);
+      }
+      await runTriage();
+      await loadSamples();
+      await loadLedger();
+      if (params.get('demo') === 'bot') {
+        setFraudPreset('bot');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Competition data (download separately from Kaggle)
+data/
+*.zip
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# CatBoost training logs
+catboost_info/
+notebook/catboost_info/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

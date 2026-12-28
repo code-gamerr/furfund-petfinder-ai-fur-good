@@ -1,0 +1,16 @@
+{
+  "feature_names": [
+    "reqs_per_min_ip",
+    "device_accounts_24h",
+    "dwell_time_sec",
+    "inter_click_std_sec",
+    "geo_currency_mismatch",
+    "headless_ua_score",
+    "amount_usd",
+    "failed_attempts_1h",
+    "referrer_trust_score",
+    "hour_utc_sin"
+  ],
+  "block_threshold": 0.65,
+  "review_threshold": 0.3
+}

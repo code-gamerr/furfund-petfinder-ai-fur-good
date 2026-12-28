@@ -411,9 +411,28 @@ def get_ledger():
     }
 
 
+def _json_safe(obj):
+    """Replace NaN/Infinity (not valid JSON) with None so responses always serialize."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_json_safe(v) for v in obj]
+    return obj
+
+
+metrics_summary = _json_safe(metrics_summary)
+
+
 @app.get("/api/metrics")
 def get_metrics():
     return metrics_summary
+
+
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
 
 
 @app.get("/api/sample-photos")

@@ -107,7 +107,7 @@ curl -X POST http://localhost:8000/api/sandbox-donate -H "Content-Type: applicat
 
 - Build command: `pip install -r app/requirements.txt`
 - Start command: `uvicorn main:app --app-dir app --host 0.0.0.0 --port $PORT`
-- Health check path: `/api/metrics`
+- Health check path: `/healthz`
 
 On the free plan the service sleeps after inactivity, so the first request after idle time can take about a minute (cold start).
 

@@ -88,82 +88,86 @@
         "RMSE_std": 0.19839400882454397,
         "MAE_mean": 15.425934505462646,
         "MAE_std": 0.09629417607630292,
-        "R2_mean": -3.079771995544434e-05
+        "R2_mean": -3.079771995544434e-05,
+        "R2_std": 3.8978685655916774e-05
       },
       {
-        "Model": "Ridge_FlagsOnly",
-        "RMSE_mean": 20.590775108337404,
-        "RMSE_std": 0.2122899766600491,
-        "MAE_mean": 15.422178840637207,
-        "MAE_std": 0.1062695282623459,
-        "R2_mean": -8.590221405029297e-05
+        "Model": "ClassicalOnly_LGBM",
+        "RMSE_mean": 20.528126433344116,
+        "RMSE_std": 0.17115913118213602,
+        "MAE_mean": 15.373002071050212,
+        "MAE_std": 0.07288257388028581,
+        "R2_mean": 0.005942985695488656,
+        "R2_std": 0.005310981538291661
       },
       {
-        "Model": "LightGBM",
-        "RMSE_mean": 20.588422493478916,
-        "RMSE_std": 0.18309392126871663,
-        "MAE_mean": 15.422659853329872,
-        "MAE_std": 0.07940377659601124,
-        "R2_mean": 0.00010358823821378093
+        "Model": "EffNetB0_Ridge",
+        "RMSE_mean": 18.457480049133302,
+        "RMSE_std": 0.2855039561982644,
+        "MAE_mean": 13.637647724151611,
+        "MAE_std": 0.16162656849383716,
+        "R2_mean": 0.19634509682655335,
+        "R2_std": 0.016530088497021703
       },
       {
-        "Model": "XGBoost",
-        "RMSE_mean": 20.541478538513182,
-        "RMSE_std": 0.17270171325003658,
-        "MAE_mean": 15.391264057159423,
-        "MAE_std": 0.07903347576686932,
-        "R2_mean": 0.004650616645812988
+        "Model": "EffNetB0_PCA64_LGBM",
+        "RMSE_mean": 18.552996410117256,
+        "RMSE_std": 0.26738507891651647,
+        "MAE_mean": 13.696375986324972,
+        "MAE_std": 0.1875104351403256,
+        "R2_mean": 0.1879994509288782,
+        "R2_std": 0.015725972018196702
       },
       {
-        "Model": "CatBoost",
-        "RMSE_mean": 20.478136825673765,
-        "RMSE_std": 0.1673804516048944,
-        "MAE_mean": 15.351743701065889,
-        "MAE_std": 0.06993324583150327,
-        "R2_mean": 0.010776289741634948
-      },
-      {
-        "Model": "Ensemble",
-        "RMSE_mean": 20.505389178036346,
-        "RMSE_std": 0.17457606683654917,
-        "MAE_mean": 15.36247181887451,
-        "MAE_std": 0.07481601899547234,
-        "R2_mean": 0.008148138388605054
+        "Model": "EffNetB0_Fusion_RidgeLGBM",
+        "RMSE_mean": 18.39272130963347,
+        "RMSE_std": 0.28094223286071507,
+        "MAE_mean": 13.57198934708138,
+        "MAE_std": 0.16240879104481243,
+        "R2_mean": 0.20197724275452839,
+        "R2_std": 0.016040260471501457
       }
     ],
-    "onnx_kb": 326.7,
-    "onnx_diff": 1.8066354520840378e-05,
-    "latency_ms": 0.024
+    "backbone": "EfficientNet-B0 FP32 ONNX (ImageNet-1k)",
+    "backbone_mb": 16.02,
+    "head_kb": 6.7,
+    "onnx_kb": 15651.2,
+    "onnx_diff": 2.6702880859375e-05,
+    "backbone_onnx_diff": 2.16e-06,
+    "backbone_latency_ms": 10.22,
+    "head_latency_ms": 0.006,
+    "latency_ms": 10.23
   },
   "model_c": {
     "cv_table": [
       {
         "Model": "IsolationForest",
-        "AUC_mean": 0.9821209239130436,
-        "AUC_std": 0.0038637656622452356,
-        "PR_AUC_mean": 0.9120822870109869,
-        "Best_F1_mean": 0.8641629356120903,
-        "Prec@95%Rec": 0.4311692218325686
+        "AUC_mean": 0.9620923913043479,
+        "AUC_std": 0.006490414610798122,
+        "PR_AUC_mean": 0.8136484160850277,
+        "Best_F1_mean": 0.7558217461757869,
+        "Prec@95%Rec": 0.2703148379507505
       },
       {
         "Model": "LogisticRegression",
-        "AUC_mean": 0.9996358695652173,
-        "AUC_std": 0.0003571354201054971,
-        "PR_AUC_mean": 0.9971000835672683,
-        "Best_F1_mean": 0.9831209650635616,
-        "Prec@95%Rec": 0.9936224102973938
+        "AUC_mean": 0.9969802989130436,
+        "AUC_std": 0.0013730206124660314,
+        "PR_AUC_mean": 0.9791951145988659,
+        "Best_F1_mean": 0.9350665286301659,
+        "Prec@95%Rec": 0.855168080329895
       },
       {
         "Model": "LightGBM",
-        "AUC_mean": 0.9994191576086957,
-        "AUC_std": 0.0004784509333923601,
-        "PR_AUC_mean": 0.9958921904425756,
-        "Best_F1_mean": 0.9836506940172519,
-        "Prec@95%Rec": 0.994888023369036
+        "AUC_mean": 0.996921195652174,
+        "AUC_std": 0.0017911873440675605,
+        "PR_AUC_mean": 0.9805742094043511,
+        "Best_F1_mean": 0.9451055072846797,
+        "Prec@95%Rec": 0.8929024255365094
       }
     ],
-    "onnx_kb": 157.2,
-    "onnx_diff": 8.421789173560044e-08,
-    "latency_ms": 0.035
+    "generator_note": "Documented 6-regime synthetic benchmark (8,200 normal legit + 1,000 viral/shared-IP legit bursts vs 800 attacks across click-farm, card-testing, headless bot, and stealth residential-proxy regimes). Cold-start safeguard; requires live PetFinder.my telemetry retraining post-launch.",
+    "onnx_kb": 211.1,
+    "onnx_diff": 8.416807661948411e-08,
+    "latency_ms": 0.01
   }
 }

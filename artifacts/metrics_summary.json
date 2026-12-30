@@ -7,8 +7,8 @@
         "QWK_std": 0.0,
         "LongStay_AUC_mean": 0.5,
         "LongStay_AUC_std": 0.0,
-        "PR_AUC_mean": NaN,
-        "Brier_mean": NaN
+        "PR_AUC_mean": null,
+        "Brier_mean": null
       },
       {
         "Model": "Linear_TabOnly (Ridge/LogReg)",
